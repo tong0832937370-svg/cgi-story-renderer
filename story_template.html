@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>CGIMANI Bento Glass Story</title>
+<style>
+  @font-face { font-family: "Estedad"; src: url("fonts/Estedad-Regular.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "Estedad"; src: url("fonts/Estedad-Medium.ttf") format("truetype"); font-weight: 500; }
+  @font-face { font-family: "Estedad"; src: url("fonts/Estedad-Bold.ttf") format("truetype"); font-weight: 700; }
+  @font-face { font-family: "Estedad"; src: url("fonts/Estedad-ExtraBold.ttf") format("truetype"); font-weight: 800; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #07070A; color: #FFFFFF;
+    font-family: "Estedad", sans-serif;
+  }
+
+  #stage {
+    position: relative; width: 1080px; height: 1920px;
+    overflow: hidden; background: #07070A;
+  }
+
+  /* Deeply blurred, darkened dynamic backdrop pulled from the story's own photo */
+  #bg-photo {
+    position: absolute; inset: -130px;
+    width: calc(100% + 260px); height: calc(100% + 260px);
+    object-fit: cover; object-position: center;
+    filter: blur(112px) saturate(145%) brightness(0.32);
+    transform: scale(1.18);
+    z-index: 1; display: none;
+  }
+
+  /* Deep muted aurora fallback when story has no photo */
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(150px); z-index: 1; pointer-events: none;
+  }
+  #orb1 { width: 920px; height: 920px; top: -220px; right: -220px; background: rgba(255,59,48,0.28); }
+  #orb2 { width: 960px; height: 960px; bottom: -180px; left: -260px; background: rgba(94,92,230,0.26); }
+  #orb3 { width: 680px; height: 680px; top: 44%; left: 22%; background: rgba(255,149,0,0.10); }
+
+  /* Darker ambient scrim keeps white text effortlessly readable on every photo */
+  .vignette {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse 92% 84% at 50% 48%, rgba(6,6,9,0.22) 0%, rgba(4,4,7,0.72) 100%);
+  }
+  .grain {
+    position: absolute; inset: 0; z-index: 3; opacity: 0.045; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  /* Quiet frosted brand signature inside top IG safe area */
+  #brand {
+    position: absolute; top: 174px; left: 0; right: 0; z-index: 6; text-align: center;
+    font-family: "SF Mono", Menlo, monospace; font-size: 19px; font-weight: 700;
+    letter-spacing: 9px; padding-left: 9px; color: rgba(255,255,255,0.76);
+    direction: ltr; text-shadow: 0 4px 18px rgba(0,0,0,0.5);
+  }
+
+  /* V3 Modular Bento Glass Stack (3 separate floating glass cards) */
+  #stack {
+    position: relative; z-index: 5; height: 100%;
+    padding: 260px 68px 230px;
+    display: flex; flex-direction: column; justify-content: center; gap: 26px;
+  }
+
+  #g-photo {
+    width: 100%; height: 500px; flex-shrink: 0; border-radius: 36px; overflow: hidden;
+    display: none;
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: 0 34px 76px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.34);
+  }
+  #g-photo img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;
+  }
+
+  #g-card {
+    border-radius: 36px; padding: 48px 46px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.12) 0%, rgba(16,16,22,0.52) 52%, rgba(255,255,255,0.06) 100%);
+    backdrop-filter: blur(56px) saturate(165%);
+    -webkit-backdrop-filter: blur(56px) saturate(165%);
+    border: 1px solid rgba(255,255,255,0.20);
+    box-shadow: 0 32px 72px rgba(0,0,0,0.52), inset 0 1.5px 0 rgba(255,255,255,0.38);
+  }
+  #stack.nophoto #g-card {
+    padding: 66px 54px;
+  }
+
+  #title-txt {
+    font-size: 58px; font-weight: 800; line-height: 1.28; letter-spacing: -0.4px;
+    color: #FFFFFF; margin-bottom: 24px;
+    text-shadow: 0 6px 22px rgba(0,0,0,0.35);
+  }
+  #stack.nophoto #title-txt {
+    font-size: 66px; line-height: 1.28; margin-bottom: 32px;
+  }
+
+  #detail-txt {
+    font-size: 29px; font-weight: 400; line-height: 1.88;
+    color: rgba(255,255,255,0.90);
+  }
+  #stack.nophoto #detail-txt {
+    font-size: 32px; line-height: 1.92;
+  }
+
+  #g-why {
+    border-radius: 28px; padding: 28px 36px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.10) 0%, rgba(14,14,18,0.48) 100%);
+    backdrop-filter: blur(48px) saturate(165%);
+    -webkit-backdrop-filter: blur(48px) saturate(165%);
+    border: 1px solid rgba(255,255,255,0.20);
+    box-shadow: 0 22px 54px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.34);
+    font-size: 26px; font-weight: 600; line-height: 1.66;
+    color: #FFFFFF;
+  }
+  #g-why:empty { display: none; }
+  #stack.nophoto #g-why {
+    padding: 32px 42px; font-size: 28px;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="bg-photo" />
+  <div class="orb" id="orb1"></div>
+  <div class="orb" id="orb2"></div>
+  <div class="orb" id="orb3"></div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <div id="brand">CGIMANI</div>
+  <div id="stack" class="nophoto">
+    <div id="g-photo"><img id="media-img" /></div>
+    <div id="g-card">
+      <h1 id="title-txt"></h1>
+      <div id="detail-txt"></div>
+    </div>
+    <div id="g-why"></div>
+  </div>
+</div>
+<script>
+const S = __STORY_DATA__;
+const titleEl = document.getElementById("title-txt");
+const detailEl = document.getElementById("detail-txt");
+const whyEl = document.getElementById("g-why");
+titleEl.textContent = S.title_fa || "";
+detailEl.textContent = S.detail_fa || "";
+whyEl.textContent = S.why_matters_fa || "";
+document.getElementById("brand").textContent = S.handle || "CGIMANI";
+
+const stack = document.getElementById("stack");
+const gPhoto = document.getElementById("g-photo");
+const bgPhoto = document.getElementById("bg-photo");
+const orbs = [document.getElementById("orb1"), document.getElementById("orb2"), document.getElementById("orb3")];
+
+if (S.photo_uri) {
+  bgPhoto.src = S.photo_uri;
+  bgPhoto.style.display = "block";
+  document.getElementById("media-img").src = S.photo_uri;
+  gPhoto.style.display = "block";
+  stack.classList.remove("nophoto");
+  orbs.forEach((o) => o.style.display = "none");
+} else {
+  bgPhoto.style.display = "none";
+  gPhoto.style.display = "none";
+  stack.classList.add("nophoto");
+  orbs.forEach((o) => o.style.display = "block");
+}
+
+// Gentle overflow safeguard if an unusually long summary arrives
+window.addEventListener("load", () => {
+  const maxInnerH = 1410;
+  let scale = 1.0;
+  const gCard = document.getElementById("g-card");
+  while (stack.scrollHeight > stack.clientHeight && scale > 0.72) {
+    scale -= 0.05;
+    titleEl.style.fontSize = Math.round((S.photo_uri ? 58 : 66) * scale) + "px";
+    detailEl.style.fontSize = Math.round((S.photo_uri ? 29 : 32) * scale) + "px";
+    gCard.style.padding = Math.round((S.photo_uri ? 48 : 66) * scale) + "px " + Math.round((S.photo_uri ? 46 : 54) * scale) + "px";
+    if (whyEl.textContent) {
+      whyEl.style.fontSize = Math.round((S.photo_uri ? 26 : 28) * scale) + "px";
+    }
+    if (S.photo_uri && gPhoto.offsetHeight > maxInnerH * 0.30) {
+      gPhoto.style.height = Math.max(380, Math.round(500 * scale)) + "px";
+    }
+  }
+});
+</script>
+</body>
+</html>

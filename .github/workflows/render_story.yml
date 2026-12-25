@@ -1,0 +1,54 @@
+name: Render Story Cards
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload_json:
+        description: JSON payload containing story item(s) to render
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-story-queue
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout renderer
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && pip install pillow numpy certifi playwright
+
+      - name: Cache Playwright Chromium
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ runner.os }}-v1
+
+      - name: Install Chromium browser
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: playwright install --with-deps chromium
+
+      - name: Install Chromium system libs on cache hit
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: playwright install-deps chromium
+
+      - name: Render and send Story card(s)
+        env:
+          STORY_PAYLOAD: ${{ inputs.payload_json }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_MEDIA_CHANNEL_ID: ${{ secrets.TG_MEDIA_CHANNEL_ID }}
+        run: python render_story.py
