@@ -119,6 +119,25 @@
   #stack.nophoto #g-why {
     padding: 32px 42px; font-size: 28px;
   }
+
+  /* Minimal Edu Mode (same exact Bento Glass layout — ONLY color, light & crisp dot-grid texture!) */
+  #edu-dots {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none; display: none;
+    background-image: radial-gradient(var(--edu-dot, rgba(255,165,90,0.22)) 1.6px, transparent 1.6px);
+    background-size: 38px 38px;
+  }
+  #stage.edu-mode { background-color: #0E0D0C; }
+  #stage.edu-mode #edu-dots { display: block; }
+  #detail-txt { white-space: pre-line; }
+  #stage.edu-mode #g-card,
+  #stage.edu-mode #g-why,
+  #stage.edu-mode #g-photo {
+    border-color: var(--edu-border, rgba(255,122,0,0.28));
+    box-shadow: 0 32px 72px rgba(0,0,0,0.56), inset 0 1.5px 0 var(--edu-rim, rgba(255,180,120,0.34));
+  }
+  #stage.edu-mode #brand {
+    color: var(--edu-accent-soft-txt, rgba(255,185,120,0.88));
+  }
 </style>
 </head>
 <body>
@@ -128,6 +147,7 @@
   <div class="orb" id="orb2"></div>
   <div class="orb" id="orb3"></div>
   <div class="vignette"></div>
+  <div id="edu-dots"></div>
   <div class="grain"></div>
   <div id="brand">CGIMANI</div>
   <div id="stack" class="nophoto">
@@ -141,6 +161,7 @@
 </div>
 <script>
 const S = __STORY_DATA__;
+const stage = document.getElementById("stage");
 const titleEl = document.getElementById("title-txt");
 const detailEl = document.getElementById("detail-txt");
 const whyEl = document.getElementById("g-why");
@@ -148,6 +169,27 @@ titleEl.textContent = S.title_fa || "";
 detailEl.textContent = S.detail_fa || "";
 whyEl.textContent = S.why_matters_fa || "";
 document.getElementById("brand").textContent = S.handle || "CGIMANI";
+
+function hexToRgba(hex, a) {
+  const h = String(hex || "").replace("#", "");
+  if (h.length !== 6) return `rgba(255,122,0,${a})`;
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+if (S.theme === "edu" || S.accent) {
+  const acc = String(S.accent || "#FF7A00").trim();
+  stage.classList.add("edu-mode");
+  stage.style.setProperty("--edu-dot", hexToRgba(acc, 0.17));
+  stage.style.setProperty("--edu-border", hexToRgba(acc, 0.28));
+  stage.style.setProperty("--edu-rim", hexToRgba(acc, 0.36));
+  stage.style.setProperty("--edu-accent-soft-txt", hexToRgba(acc, 0.90));
+  document.getElementById("orb1").style.background = hexToRgba(acc, 0.30);
+  document.getElementById("orb2").style.background = hexToRgba(acc, 0.14);
+  document.getElementById("orb3").style.background = "rgba(255,255,255,0.04)";
+}
 
 const stack = document.getElementById("stack");
 const gPhoto = document.getElementById("g-photo");

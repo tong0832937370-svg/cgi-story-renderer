@@ -146,6 +146,8 @@ def _parse_items(raw_payload: str) -> list[dict[str, Any]]:
             "handle": str(it.get("handle") or "CGIMANI").strip()[:24],
             "image_url": str(it.get("image_url") or it.get("image") or "").strip(),
             "link": str(it.get("link") or "").strip(),
+            "theme": str(it.get("theme") or "").strip().lower()[:16],
+            "accent": str(it.get("accent") or "").strip()[:12],
         })
     return out
 
@@ -171,6 +173,8 @@ def render_items(items: list[dict[str, Any]]) -> list[tuple[dict[str, Any], Path
                 "why_matters_fa": it["why_matters_fa"],
                 "handle": it["handle"],
                 "photo_uri": photo_uri,
+                "theme": it.get("theme", ""),
+                "accent": it.get("accent", ""),
             }
             safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
             tmp_html = OUT_DIR / f"_story_{idx:02d}.html"
