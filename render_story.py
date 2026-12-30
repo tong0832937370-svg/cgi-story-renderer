@@ -209,7 +209,7 @@ def send_telegram(chat_id: str, token: str, rendered: list[tuple[dict[str, Any],
         it, jpg = rendered[0]
         cap = f"📱 <b>{_esc(it['title_fa'])}</b>"
         if it.get("link") and it["link"].startswith(("http://", "https://")):
-            cap += f'\n<a href="{_esc(it["link"])}">مشاهده منبع خبر</a>'
+            cap += f'\n<a href="{_esc(it["link"])}">Read original source ↗</a>'
         url = f"https://api.telegram.org/bot{token}/sendPhoto"
         res = subprocess.run([
             "curl", "-sS", "-X", "POST", url,
@@ -223,7 +223,7 @@ def send_telegram(chat_id: str, token: str, rendered: list[tuple[dict[str, Any],
         return {"ok": bool(data.get("ok")), "count": 1 if data.get("ok") else 0, "message_id": data.get("result", {}).get("message_id")}
 
     url = f"https://api.telegram.org/bot{token}/sendMediaGroup"
-    cap = f"📱 <b>{len(rendered)} استوری آماده اینستاگرام (1080×1920)</b>"
+    cap = f"📱 <b>{len(rendered)} Ready Instagram Story Cards (1080×1920)</b>"
     media = []
     cmd = ["curl", "-sS", "-X", "POST", url, "--form-string", f"chat_id={chat_id}"]
     for i, (_it, jpg) in enumerate(rendered[:10]):
